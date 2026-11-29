@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    name: Dashboard (Node & TypeScript)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            dashboard-app/package-lock.json
+            dashboard-app/web/package-lock.json
+
+      - name: Check backend syntax
+        run: find dashboard-app/server -name '*.mjs' -print0 | xargs -0 -n1 node --check
+
+      - name: Install backend dependencies
+        working-directory: dashboard-app
+        run: npm ci
+
+      - name: Install, typecheck, and build frontend
+        working-directory: dashboard-app/web
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run build
+
+  ops-tests:
+    name: Ops Backup Tests (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Compile-check Python scripts
+        run: python3 -m py_compile ops/*.py
+
+      - name: Run backup integrity tests
+        run: python3 -B ops/test_backup_integrity.py -v
+
+      - name: Run AppData backup tests
+        run: python3 -B ops/test_backup_appdata.py -v

@@ -1,0 +1,10 @@
+[Unit]
+Description=Verify isolated startup from the latest verified AppData backup
+After=docker.service
+Requires=docker.service
+RequiresMountsFor=/mnt/backups
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env python3 -B /etc/homelab-backup/rehearse_restore.py --backup-root /mnt/backups --state /srv/appdata/dashboard-app/state
+TimeoutStartSec=5min

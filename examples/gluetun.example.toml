@@ -1,0 +1,8 @@
+# Example Gluetun control server config parsed by dashboard-app/server/config.mjs
+# (Used as a fallback if "Gluetun (NordVPN)" is omitted from services.yaml)
+
+[[roles]]
+name = "readonly-dashboard"
+auth = "apikey"
+apikey = "REPLACE_WITH_GLUETUN_API_KEY"
+routes = ["GET /v1/publicip/ip", "GET /v1/openvpn/status"]

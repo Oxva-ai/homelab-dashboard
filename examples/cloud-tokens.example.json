@@ -1,0 +1,5 @@
+{
+  "immichApiKey": "REPLACE_WITH_IMMICH_API_KEY",
+  "syncthingApiKey": "REPLACE_WITH_SYNCTHING_API_KEY",
+  "bazarrApiKey": "REPLACE_WITH_BAZARR_API_KEY"
+}

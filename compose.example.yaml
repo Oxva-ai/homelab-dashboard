@@ -1,0 +1,65 @@
+services:
+  socket-proxy-ro:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: socket-proxy-ro
+    restart: unless-stopped
+    environment:
+      - CONTAINERS=1
+      - IMAGES=0
+      - NETWORKS=0
+      - VOLUMES=0
+      - INFO=0
+      - POST=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - dashboard-net
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  dashboard:
+    build: ./dashboard-app
+    image: homelab-dashboard:latest
+    container_name: dashboard
+    restart: unless-stopped
+    mem_limit: 256m
+    env_file:
+      - .env
+    depends_on:
+      - socket-proxy-ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3000:3000"
+    volumes:
+      # Replace ./examples mounts with your private read-only secret files (chmod 0600)
+      - ./examples/services.example.yaml:/secrets/homepage/services.yaml:ro
+      - ./examples/cloud-tokens.example.json:/secrets/homepage/cloud-tokens.json:ro
+      - ./examples/gluetun.example.toml:/secrets/gluetun/config.toml:ro
+      - dashboard-state:/data/state
+      # Optional mounts for SMART/backup/drive capacity monitoring:
+      # - /srv/appdata/uptime-kuma/data:/secrets/kuma:ro
+      # - /mnt/backups:/mnt/backups:ro
+      # - /mnt/ssd:/mnt/ssd:ro
+      # - /mnt/media:/mnt/hdd2tb:ro
+      # - /mnt/backup-vol:/mnt/hdd500gb:ro
+    networks:
+      - dashboard-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  dashboard-state:
+
+networks:
+  dashboard-net:
+    driver: bridge

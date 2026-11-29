@@ -1,0 +1,48 @@
+# Read-only service credentials expected by dashboard-app/server/config.mjs.
+# Replace placeholder values before mounting read-only (:ro) into the container.
+# Omit any integration you do not run; the dashboard degrades gracefully.
+
+- Media:
+    - Jellyfin:
+        widget:
+          type: jellyfin
+          url: http://jellyfin:8096
+          key: REPLACE_WITH_JELLYFIN_API_KEY
+    - Seerr:
+        widget:
+          type: jellyseerr
+          url: http://seerr:5055
+          key: REPLACE_WITH_SEERR_API_KEY
+    - Radarr:
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: REPLACE_WITH_RADARR_API_KEY
+    - Sonarr:
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: REPLACE_WITH_SONARR_API_KEY
+    - Prowlarr:
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: REPLACE_WITH_PROWLARR_API_KEY
+    - qBittorrent:
+        widget:
+          type: qbittorrent
+          url: http://gluetun:8080
+          username: admin
+          password: REPLACE_WITH_QBITTORRENT_PASSWORD
+- Network:
+    - AdGuard Home:
+        widget:
+          type: adguard
+          url: http://adguard:3001
+          username: admin
+          password: REPLACE_WITH_ADGUARD_PASSWORD
+    - Gluetun (NordVPN):
+        widget:
+          type: gluetun
+          url: http://gluetun:8000
+          key: REPLACE_WITH_GLUETUN_API_KEY
